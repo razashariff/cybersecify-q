@@ -13,18 +13,35 @@ Chain (QT1 to QT8) and banded by severity.
 
 ## What it catches
 
-| Rule        | Finding                                                        |
-|-------------|----------------------------------------------------------------|
-| CQ-SEC-001  | Hard-coded provider token / API key in source                 |
-| CQ-SEC-002  | Credentials persisted to disk via save_account                |
-| CQ-SEC-003  | No provenance binding of circuit, params, backend and result  |
-| CQ-SEC-004  | Backend trusted without identity / calibration verification   |
-| CQ-SEC-005  | Measurement output used as key material with no entropy accounting |
-| CQ-SEC-006  | Qiskit / provider dependency unpinned                         |
-| CQ-SEC-008  | TLS verification disabled near a provider call                |
-| CQ-SEC-010  | Result used with no integrity-protected record                |
+15 checks across two layers, each banded by severity and mapped to the Quantum
+Kill Chain (QT1 to QT8).
 
-(Full catalogue and Quantum Kill Chain mapping in the paper.)
+### Source level (CQ-SEC): what your Qiskit code does
+
+| Rule        | Severity | QT      | Finding                                                     |
+|-------------|----------|---------|-------------------------------------------------------------|
+| CQ-SEC-001  | CRITICAL | QT7     | Provider credential hardcoded in source                     |
+| CQ-SEC-005  | HIGH     | QT8.4   | Measurement output used as key material, no entropy accounting |
+| CQ-SEC-008  | HIGH     | QT3     | TLS verification disabled near a provider call              |
+| CQ-SEC-002  | MEDIUM   | QT1     | Credentials persisted to disk via save_account              |
+| CQ-SEC-003  | MEDIUM   | QT5     | No identifiable result-validation control                   |
+| CQ-SEC-007  | MEDIUM   | QT3/QT6 | Circuit parameters bound from untrusted input (taint)       |
+| CQ-SEC-010  | MEDIUM   | QT5     | No identifiable execution-provenance control                |
+| CQ-SEC-004  | LOW      | QT3.2   | No backend pinning; runs on whatever device is chosen       |
+| CQ-SEC-006  | LOW      | QT3     | Qiskit / provider dependency unpinned                       |
+| CQ-SEC-009  | INFO     | QT8.2   | Caller-chosen initial_layout (placement control)            |
+
+### Circuit level (CQ-IR): the physical-layer surface, any SDK via OpenQASM
+
+| Rule        | Severity | QT      | Finding                                                     |
+|-------------|----------|---------|-------------------------------------------------------------|
+| CQ-IR-002   | MEDIUM   | QT8.1   | Pulse-level or opaque calibration in the circuit            |
+| CQ-IR-003   | LOW      | QT8.5   | Mid-circuit reset relied upon for clean state (remanence)   |
+| CQ-IR-001   | INFO     | QT8.2   | Explicit physical qubit addressing in the circuit           |
+| CQ-IR-004   | INFO     | QT6.1   | Dynamic feedforward: mid-circuit measurement drives gates   |
+| CQ-IR-005   | INFO     | QT8.1   | Explicit idle / delay window in the circuit                 |
+
+(Full rationale and fixes for each rule are in the accompanying paper.)
 
 ## Install
 
