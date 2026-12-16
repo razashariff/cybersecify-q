@@ -1,0 +1,22 @@
+{
+  "product": "cybersecify-q",
+  "version": "0.1.0",
+  "signer": "CyberSecAI Ltd release signing key",
+  "alg": "ECDSA P-256 / SHA-256",
+  "signed_at": "2026-12-16T17:54:06Z",
+  "pubkey_sha256": "16bae0735c219baedbf80b04f7000374133c8d9e89eb8cd7f3188ce81c9fc93e",
+  "files": {
+    "web.py": "a6b8e88bb0ebf17cfbc32c792e6c399aebd379934e64462fc9b124e27c90befc",
+    "benchmark.py": "5ac93a55a609a69f4f06dc20ae981a22d1dfd95397217833690c0f841845b900",
+    "LICENSE": "d5b6cf5fad45c3d62327df64f9b6c71b3993e19d70670c03bad8ea83f4e4344e",
+    "pyproject.toml": "0d3d25d4ba4d80ec585b2a1e64aee9c5ea393bbc3daceaa3ccd31204cf3a727e",
+    "cqsec.py": "dd4e276ec0ce2157b3b843af577ee12671115419cf020a57abb7167d376b60cc",
+    "README.md": "b9c1e8111219184cd8c9d0c78ca1e7ce429118b9eba67be098c4530f2b8815ad",
+    "selftest.py": "19843ae298f6450e03efe7a40519bf147ebd57d1d108d7ec01e2b96344510902",
+    "qasmscan.py": "ba24414cb75510ed4b5fb7aad624de0eeb173383b496dd2179b8b4bf805bc8f6",
+    ".gitignore": "bd25ea0ee46e4323b98f3457525e3d7bc42315b0853de449478de7814f84c589",
+    "verify.py": "2f620bc29501da0e48cb1ab706cdc96ed06a44eb7b071bd1cf1e912629de9efa"
+  },
+  "pubkey_pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEyX4wGsM0SLZfku669VmkC4SkeeV0\noS1Y3etZJ1P7yZXE1wEbaSMrbWqFwEUuCMyaBQd4o3NegCxy3yHbDMHgMA==\n-----END PUBLIC KEY-----\n",
+  "signature": "MEQCIGinufO1uHBpyEKg4o6OO6StoZeQ00HFPUHp3gnH9xPIAiA+G55a18m7bIf/M87MFHSw0B6OLIgKZPbT/sxCBllFgQ=="
+}

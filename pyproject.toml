@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cybersecify-q"
+version = "0.1.0"
+description = "The first security linter for quantum code. Security review for Qiskit source, mapped to the Quantum Kill Chain."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "BUSL-1.1" }
+authors = [{ name = "Raza Sharif", email = "contact@agentsign.dev" }]
+keywords = ["quantum", "qiskit", "security", "sast", "linter", "devsecops", "openqasm"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://cybersecai.co.uk"
+Repository = "https://github.com/razashariff/cybersecify-q"
+"Quantum Computational Assurance Framework" = "https://doi.org/10.5281/zenodo.25230933"
+"Mathematical Kill Chain" = "https://cybersecai.co.uk/mkc"
+
+[project.scripts]
+cybersecify-q = "cqsec:main"
+
+[tool.setuptools]
+py-modules = ["cqsec", "qasmscan", "selftest", "benchmark", "web"]
