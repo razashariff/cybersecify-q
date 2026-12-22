@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cybersecify-q"
-version = "0.1.0"
+version = "0.1.2"
 description = "The first security linter for quantum code. Security review for Qiskit source, mapped to the Quantum Kill Chain."
 readme = "README.md"
 requires-python = ">=3.8"
@@ -31,4 +31,4 @@ Repository = "https://github.com/razashariff/cybersecify-q"
 cybersecify-q = "cqsec:main"
 
 [tool.setuptools]
-py-modules = ["cqsec", "qasmscan", "selftest", "benchmark", "web"]
+py-modules = ["cqsec", "preflight", "qasmscan", "selftest", "benchmark", "web"]

@@ -97,6 +97,27 @@ can gate a build:
 - run: python cqsec.py . --ci
 ```
 
+### Pre-submission checks (`--preflight`)
+
+`cqsec.py` reviews your source. `--preflight` reviews the things *around* a
+submission, so you catch a problem before you spend shots. Same ethos: zero
+third-party dependencies, fully offline, never phones home. It reads only files
+you give it; it never reaches into a provider. Each check maps to a Quantum
+Weakness Enumeration entry (QWE, https://cybersecify.co.uk/qwe).
+
+```
+python cqsec.py --preflight --toolchain                 # SDK/transpiler freshness   [QWE-007]
+python cqsec.py --preflight --calib cal.json            # outlier/stale qubit warning [QWE-005/006]
+python cqsec.py --preflight --entropy bits.txt          # entropy health of returned randomness [QWE-001]
+python cqsec.py --preflight --attest evidence.json      # verify (not generate) an attestation  [QWE-008]
+python cqsec.py --preflight --accuracy V --expect R --tol T   # fail-closed accuracy gate [QWE-010]
+```
+
+Hardware-layer weaknesses (crosstalk, co-tenancy, reset, decoupling) are the
+provider's to close, not a client tool's. Preflight says so and does not pretend
+otherwise. Exit codes match the linter: `0` clean, `1` a check flagged (fail
+closed), `2` bad usage.
+
 Local web reviewer (binds 127.0.0.1 only, never hosts publicly):
 
 ```

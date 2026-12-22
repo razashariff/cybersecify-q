@@ -1,22 +1,22 @@
 {
   "product": "cybersecify-q",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "signer": "CyberSecAI Ltd release signing key",
   "alg": "ECDSA P-256 / SHA-256",
-  "signed_at": "2026-12-16T18:48:23Z",
+  "signed_at": "2026-12-22T23:37:40Z",
   "pubkey_sha256": "16bae0735c219baedbf80b04f7000374133c8d9e89eb8cd7f3188ce81c9fc93e",
   "files": {
-    "web.py": "a6b8e88bb0ebf17cfbc32c792e6c399aebd379934e64462fc9b124e27c90befc",
-    "benchmark.py": "5ac93a55a609a69f4f06dc20ae981a22d1dfd95397217833690c0f841845b900",
     "LICENSE": "d5b6cf5fad45c3d62327df64f9b6c71b3993e19d70670c03bad8ea83f4e4344e",
-    "pyproject.toml": "0d3d25d4ba4d80ec585b2a1e64aee9c5ea393bbc3daceaa3ccd31204cf3a727e",
-    "cqsec.py": "dd4e276ec0ce2157b3b843af577ee12671115419cf020a57abb7167d376b60cc",
-    "README.md": "7d993496669c8b678936ae3d59d2581f3d379d333befadc5cc53a0990e50bd4a",
-    "selftest.py": "19843ae298f6450e03efe7a40519bf147ebd57d1d108d7ec01e2b96344510902",
+    "README.md": "87e6126980e382bf116d0296ba6c15d8344c67736238d7ca7269b453666e64cd",
+    "benchmark.py": "5ac93a55a609a69f4f06dc20ae981a22d1dfd95397217833690c0f841845b900",
+    "cqsec.py": "2bb8bf15fc41597f974d3a39189168f91dda9488c989bf3d39776e7fcce10e6b",
+    "preflight.py": "52b6756b1e82e1cc87b9803d8d4782f0c9e829a1fc94bf1825fa42f38e373f10",
+    "pyproject.toml": "c2586d8f9946aa4bc0613de6abd80b3537e652e0dc612c6141d1120f989ef0e5",
     "qasmscan.py": "ba24414cb75510ed4b5fb7aad624de0eeb173383b496dd2179b8b4bf805bc8f6",
-    ".gitignore": "bd25ea0ee46e4323b98f3457525e3d7bc42315b0853de449478de7814f84c589",
-    "verify.py": "2f620bc29501da0e48cb1ab706cdc96ed06a44eb7b071bd1cf1e912629de9efa"
+    "selftest.py": "19843ae298f6450e03efe7a40519bf147ebd57d1d108d7ec01e2b96344510902",
+    "verify.py": "2f620bc29501da0e48cb1ab706cdc96ed06a44eb7b071bd1cf1e912629de9efa",
+    "web.py": "a6b8e88bb0ebf17cfbc32c792e6c399aebd379934e64462fc9b124e27c90befc"
   },
   "pubkey_pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEyX4wGsM0SLZfku669VmkC4SkeeV0\noS1Y3etZJ1P7yZXE1wEbaSMrbWqFwEUuCMyaBQd4o3NegCxy3yHbDMHgMA==\n-----END PUBLIC KEY-----\n",
-  "signature": "MEYCIQC8IMbQ3kZYuOSbknAtj2INEtbC8MtCngd4SPNMpkORVgIhAOPgM0Ora8603CW6s8iDuDIOA4o5+FG6WhPFgXJRB9he"
+  "signature": "MEUCIEcWOzHeLtosn8UHyq+kZY3UFxzukDZlR+/8MznR05yZAiEA49+OjtE+vtPVjOswdkaIuL/z7dI6gcKLRM7c2o4eV94="
 }

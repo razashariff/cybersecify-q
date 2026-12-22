@@ -10,10 +10,14 @@ Kill Chain (QT1 to QT8) and banded on QSS.
 DevSecOps for quantum code: run it in CI, fail the build on HIGH.
 
   python cqsec.py <file-or-dir> [--json] [--fail-on LEVEL] [--ci]
+  python cqsec.py --preflight [checks...]     offline pre-submission checks
 
   --fail-on LEVEL   exit non-zero if any finding is at or above LEVEL
                     (crit | high | med | low). Omitted: always exit 0.
   --ci              shorthand for --fail-on high (the line above, enforced).
+  --preflight       run the offline pre-submission checks (toolchain, device
+                    calibration snapshot, entropy health, attestation verify,
+                    accuracy gate) instead of scanning source. See its own help.
 
 Exit codes: 0 = clean / below threshold, 1 = threshold met or exceeded,
 2 = bad usage. So CI actually fails the build; nothing else changes.
@@ -83,10 +87,49 @@ RULES = {
     "CQ-IR-005": ("Explicit idle / delay window in the circuit", "INFO", "QT8.1",
         "A normal construct (including dynamical decoupling). Noted as a coherence and timing exposure on shared hardware.",
         "No action needed unless scheduling is adversarial. On shared hardware, minimise unnecessary idle windows."),
+    # --- MATH layer (maths supply chain): the unsealed constants/units dependency every computation inherits
+    "CQ-MATH-001": ("Stale or mismatched physical constant", "MED", "QT6",
+        "A hardcoded physical constant that does not match the current CODATA value: a superseded release, or a pre-2019 value of a constant that is now exact by definition (h, e, k_B, N_A). Every downstream computation silently inherits the wrong number, and the result stays plausible.",
+        "Source constants from a single versioned registry (scipy.constants, astropy.constants, or a signed table) instead of hardcoding; pin the CODATA release and flag mixed releases in one codebase."),
+    "CQ-MATH-002": ("Suspicious unit or scale conversion factor", "MED", "QT6",
+        "A conversion factor on a unit-named path deviates materially from the correct value (ft/m, lb/kg, lbf/N, psi/Pa). This is the Mars Climate Orbiter failure class: a wrong factor yields plausible but wrong output, with no error raised.",
+        "Use a typed units library (pint, astropy.units) or a signed conversion table; never hand-code conversion factors as bare floats."),
 }
 
 PROVIDER_CTORS = ("QiskitRuntimeService", "IBMProvider", "IBMQ", "AccountProvider")
 TOKENISH = re.compile(r"[A-Za-z0-9_\-]{24,}")
+
+# ===== CQ-MATH: physical-constant and unit integrity (maths supply chain) =====
+# CODATA releases, newest value last, so we can name the age and spot stale ones.
+_MATH_CONST = {
+    "Planck constant h":    ({"2014": 6.62607004e-34, "2018/2022": 6.62607015e-34}, True,  ("planck", "h_bar", "hplanck", "_h ", " h ")),
+    "elementary charge e":  ({"2014": 1.6021766208e-19, "2018/2022": 1.602176634e-19}, True, ("echarge", "elementary", "e_charge", "qe")),
+    "Boltzmann constant k": ({"2014": 1.38064852e-23, "2018/2022": 1.380649e-23}, True,  ("boltz", "kb", "k_b")),
+    "Avogadro number N_A":  ({"2014": 6.022140857e23, "2018/2022": 6.02214076e23}, True,  ("avogadro", "n_a", "na_", "navogadro")),
+    "Newton constant G":    ({"2006": 6.67428e-11, "2010": 6.67384e-11, "2014": 6.67408e-11, "2018/2022": 6.67430e-11}, False, ("grav", "newton_g", "bigg", "g_const", "g_grav", "gconst")),
+    "molar gas constant R": ({"2014": 8.3144598, "2018/2022": 8.314462618}, True,   ("gas_const", "r_gas", "molar")),
+}
+# unit / scale conversion factors (exact); the Mars Climate Orbiter class.
+_MATH_UNIT = {
+    "foot->metre":   (0.3048, ("foot", "feet", "ft_", "_ft", "ft2m", "fttom")),
+    "pound->kg":     (0.45359237, ("pound", "lb_", "_lb", "lbs", "lb2kg")),
+    "lbf->newton":   (4.4482216152605, ("lbf", "pound_force", "poundforce", "lbf2n")),
+    "inch->metre":   (0.0254, ("inch", "in2m", "intom")),
+    "psi->pascal":   (6894.757293168, ("psi", "psi2pa", "psitopa")),
+}
+_MATH_NUM = re.compile(r"[-+]?\d+\.\d+(?:[eE][-+]?\d+)?|\d+\.?\d*[eE][-+]?\d+")
+# skip tests/plots/docs/examples by default; they are a separate, lower tier.
+_MATH_SKIP = re.compile(r"(^|/|_)(tests?|plot\w*|examples?|docs?|benchmark|visualization|sample)(/|_|\.|$)", re.I)
+# a file that IS a constants registry (the good actor) is not ad-hoc code; exclude it.
+_MATH_REGISTRY = re.compile(r"(codata|physical_constant|si_constant|_constants\.py$|/constants\.py$)", re.I)
+
+
+def _sig_digits(raw):
+    return len(re.sub(r"[^\d]", "", raw.split("e")[0].split("E")[0]).lstrip("0"))
+
+
+def _rel(a, b):
+    return abs(a - b) / abs(b) if b else 0.0
 # CQ-SEC-003: result VALIDATION, comparison of the result against an independent
 # expectation. A bare truthiness assert does not count; a comparison does.
 # CQ-SEC-003 result VALIDATION: the result must be compared against an INDEPENDENT
@@ -239,6 +282,45 @@ class Scanner(ast.NodeVisitor):
         return out
 
 
+def scan_constants(sc):
+    """CQ-MATH-001/002. Confidence comes from identifier/comment context on the
+    line (g=9.8 is a hit; a bare 9.8 is noise). Tests/plots/docs are skipped.
+    A stale EXACT match fires on its own (a precise pre-2019 Planck value is
+    unmistakable); near-misses and unit slips REQUIRE context to fire."""
+    if _MATH_SKIP.search(sc.path or "") or _MATH_REGISTRY.search(sc.path or ""):
+        return
+    for i, ln in enumerate(sc.lines, 1):
+        low = ln.lower()
+        for m in _MATH_NUM.finditer(ln):
+            raw = m.group()
+            try:
+                v = float(raw)
+            except ValueError:
+                continue
+            for name, (rels, exact19, aliases) in _MATH_CONST.items():
+                cur = list(rels.values())[-1]
+                if _rel(v, cur) < 1e-12:
+                    break                       # correct current value; do not unit-match it
+                older = [(r, val) for r, val in rels.items() if r != list(rels)[-1]]
+                hit = next((r for r, val in older if _rel(v, val) < 1e-9), None)
+                if hit:
+                    why = ("pre-2019 value; this constant is EXACT by definition now"
+                           if exact19 else "superseded CODATA " + hit)
+                    sc.add("CQ-MATH-001", i, f"{name}: stale ({why}); current {cur:g}")
+                    break
+                ctx = any(a.strip() in low for a in aliases)
+                if ctx and _sig_digits(raw) >= 4 and 1e-9 < _rel(v, cur) < 1e-2:
+                    sc.add("CQ-MATH-001", i,
+                           f"{name}: near-miss {raw} vs current {cur:g} (rel {_rel(v, cur):.1e}) - review by hand")
+                    break
+            else:
+                for name, (cur, aliases) in _MATH_UNIT.items():
+                    if any(a in low for a in aliases) and 1e-4 < _rel(v, cur) < 0.05:
+                        sc.add("CQ-MATH-002", i,
+                               f"{name}: factor {raw} deviates from {cur:g} (rel {_rel(v, cur):.1e})")
+                        break
+
+
 def scan_python(src, path):
     try:
         tree = ast.parse(src)
@@ -281,6 +363,9 @@ def scan_python(src, path):
             if re.search(r"(get_counts|\bcounts\b|\bmemory\b|measure|bitstring|quasi)", rhs):
                 sc.add("CQ-SEC-005", i)
                 break
+
+    # CQ-MATH: physical-constant and unit-factor integrity (maths supply chain)
+    scan_constants(sc)
 
     # de-dup identical (rule,line)
     seen, out = set(), []
@@ -415,6 +500,10 @@ def parse_argv(argv):
 
 
 def main():
+    # --preflight delegates to the offline pre-submission checks (separate mode).
+    if sys.argv[1:2] == ["--preflight"]:
+        from preflight import run as preflight_run
+        sys.exit(preflight_run(sys.argv[2:]))
     paths, as_json, fail_on = parse_argv(sys.argv[1:])
     if not paths:
         print(__doc__)
